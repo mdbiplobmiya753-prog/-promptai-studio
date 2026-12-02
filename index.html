@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PromptAI Studio</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-label="PromptAI Studio">
+          <img
+            src="logo.png"
+            alt="PromptAI Studio"
+            class="brand-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <span class="logo-fallback" style="display: none;">P</span>
+        </div>
+        <div>
+          <span class="brand-badge">📘 Prompt &amp; Caption Guide</span>
+          <h1>PromptAI Studio</h1>
+          <p class="subtitle">AI Prompts &amp; Captions Vault</p>
+        </div>
+      </div>
+      <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <main class="main-scroll">
+      <section id="view-library" class="tab-view active">
+        <div class="hero-intro-card">
+          <div class="hero-logo-box" aria-label="PromptAI Studio">
+            <img
+              src="logo.png"
+              alt="PromptAI Studio"
+              class="hero-logo-img"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="logo-fallback" style="display: none;">P</span>
+          </div>
+          <span class="hero-tag">✨ SMART PROMPT VAULT</span>
+          <h2>PromptAI Studio</h2>
+          <p class="hero-desc">
+            পড়াশোনা, কনটেন্ট তৈরি, দৈনন্দিন কাজ ও স্মার্ট ওয়ার্কফ্লোর জন্য বাছাইকৃত প্রম্পট ও ক্যাপশন। প্রতিটি প্রম্পট আলাদা পৃষ্ঠার মতো সাজানো—<b>[ব্র্যাকেট]</b> অংশ পূরণ করে <b>Use</b> বা সরাসরি <b>Copy</b> করুন।
+          </p>
+          <div class="hero-features">
+            <span>📚 ক্যাটাগরি লাইব্রেরি</span>
+            <span>✍️ কাস্টম টেমপ্লেট</span>
+            <span>⭐ ফেভারিট সেভ</span>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="🔍 প্রম্পট, ক্যাপশন বা ট্যাগ খুঁজুন..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="Clear search">✕</button>
+        </div>
+
+        <div id="categoryChips" class="chips-row" role="tablist"></div>
+        <div id="promptList" class="cards-list"></div>
+      </section>
+
+      <section id="view-create" class="tab-view">
+        <div class="form-card">
+          <span class="mini-tag">✍️ Custom Template</span>
+          <h2>Create Custom Prompt / Caption</h2>
+          <p class="form-hint">দ্রুত পূরণ করার জন্য <code>[Topic]</code> বা <code>[Audience]</code>-এর মতো স্কয়ার ব্র্যাকেট ব্যবহার করুন।</p>
+
+          <label class="field-label" for="customTitle">📌 Title</label>
+          <input id="customTitle" class="field-input" type="text" placeholder="যেমন: নতুনদের জন্য ভিডিও হুক" />
+
+          <label class="field-label" for="customCategory">🏷️ Category</label>
+          <select id="customCategory" class="field-input">
+            <option value="Custom">Custom</option>
+            <option value="Academic Study">Academic Study</option>
+            <option value="YouTube & Video">YouTube &amp; Video</option>
+            <option value="AI Workflow">AI Workflow</option>
+            <option value="Daily Life & Routine">Daily Life &amp; Routine</option>
+            <option value="Learning & Skills">Learning &amp; Skills</option>
+            <option value="Social Captions">Social Captions</option>
+          </select>
+
+          <label class="field-label" for="customTemplate">📋 Prompt or Caption Template</label>
+          <textarea
+            id="customTemplate"
+            class="field-textarea"
+            rows="5"
+            placeholder="এখানে টেমপ্লেট লিখুন..."
+          ></textarea>
+
+          <button id="saveCustomBtn" class="primary-btn" type="button">💾 Save to Vault</button>
+        </div>
+
+        <div class="section-heading-row">
+          <h3>📂 My Custom Templates</h3>
+          <span id="customCountBadge" class="badge">0</span>
+        </div>
+        <div id="customList" class="cards-list"></div>
+      </section>
+
+      <section id="view-favorites" class="tab-view">
+        <div class="section-heading-row">
+          <h2>⭐ Favorites</h2>
+          <span id="favCountBadge" class="badge">0</span>
+        </div>
+        <div id="favoritesList" class="cards-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" type="button" data-target="view-library">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Library</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="view-create">
+        <span class="nav-icon">➕</span>
+        <span class="nav-label">Create</span>
+      </button>
+      <button class="nav-btn" type="button" data-target="view-favorites">
+        <span class="nav-icon">★</span>
+        <span class="nav-label">Favorites</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="formatterModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span id="modalCategory" class="mini-tag">Category</span>
+          <h2 id="modalTitle">Use Template</h2>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+
+      <div id="variableInputsContainer" class="var-inputs-grid"></div>
+
+      <div class="preview-box-wrap">
+        <div class="preview-top">
+          <span>📋 Formatted Output</span>
+          <span id="charCountLabel">0 chars</span>
+        </div>
+        <div id="formattedOutput" class="formatted-output"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="copyFormattedBtn" class="primary-btn" type="button">Copy Output</button>
+        <button id="shareFormattedBtn" class="secondary-btn" type="button">Share</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="prompts.js"></script>
+  <script src="app.js"></script>
+
+  <!-- =========================================================
+       নিচের এডিট ব্লক: ভবিষ্যতে যেকোনো CSS/লোগো এডিট করলে
+       শুধু এই অংশের ভেতরে পেস্ট করলেই ওভাররাইড হয়ে কাজ করবে।
+       ========================================================= -->
+  id="live-edit-style">...</style>  <style id="live-edit-style">
+    .brand-logo,
+    .hero-logo-box {
+      background: #faf6eb;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .brand-logo-img,
+    .hero-logo-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #faf6eb;
+      border-radius: 50%;
+    }
+
+    .brand-logo .logo-fallback svg {
+      width: 40px;
+      height: 40px;
+      display: block;
+    }
+
+    .hero-logo-box .logo-fallback svg {
+      width: 84px;
+      height: 84px;
+      display: block;
+    }
+  </style>
+
+  <script id="live-edit-script">
+    (function () {
+      const logoSvg = `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="PromptAI Studio">
+          <rect width="120" height="120" rx="60" fill="#faf6eb" />
+          <path d="M28 42H18V82H28" stroke="#3f6212" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M92 42H102V82H92" stroke="#3f6212" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M36 48H72L82 58V84H36V48Z" fill="#fff7ed" stroke="#c2410c" stroke-width="5" stroke-linejoin="round" />
+          <path d="M72 48V58H82" fill="#fed7aa" stroke="#c2410c" stroke-width="4" stroke-linejoin="round" />
+          <rect x="45" y="61" width="24" height="4.5" rx="2.2" fill="#4d7c0f" />
+          <rect x="45" y="70" width="18" height="4.5" rx="2.2" fill="#f59e0b" />
+          <circle cx="60" cy="31" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" />
+          <rect x="49" y="25" width="22" height="11" rx="5.5" fill="#0f172a" />
+          <path d="M53 31.5C54.2 29.5 56.2 29.5 57.4 31.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          <path d="M62.6 31.5C63.8 29.5 65.8 29.5 67 31.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          <rect x="43" y="25" width="5" height="12" rx="2.5" fill="#ea580c" />
+          <rect x="72" y="25" width="5" height="12" rx="2.5" fill="#ea580c" />
+          <path d="M47 22C51 16 69 16 73 22" stroke="#3f6212" stroke-width="4" stroke-linecap="round" fill="none" />
+          <text x="60" y="99" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="800" fill="#3f6212">Prompt<tspan fill="#ea580c">AI</tspan> Studio</text>
+          <path d="M36 105C50 109 70 109 84 105" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+        </svg>
+      `;
+
+      document.querySelectorAll(".logo-fallback").forEach((el) => {
+        el.innerHTML = logoSvg;
+      });
+
+      document.querySelectorAll(".brand-logo-img, .hero-logo-img").forEach((img) => {
+        const showFallback = () => {
+          img.style.display = "none";
+          if (img.nextElementSibling) {
+            img.nextElementSibling.style.display = "flex";
+          }
+        };
+        img.addEventListener("error", showFallback);
+        if (img.complete && img.naturalWidth === 0) {
+          showFallback();
+        }
+      });
+    })();
+  </script>  <script id="pdf-prompts-pages-script">
+    (function () {
+      const pdfPromptPages = [
+        {
+          chapter: "অধ্যায় ৫ • ছাঁচ",
+          tag: "সব কাজ",
+          title: "ভালো Prompt-এর ছাঁচ",
+          when: "যেকোনো নতুন কাজে",
+          prompt: "আমি [আপনি কে]। আমার [কী চান]। এটা [কার জন্য]। [কেমন করে: সহজ বাংলায় / table-এ / উদাহরণ দিয়ে]। [কত বড়: পাঁচ লাইন / এক পাতা]।"
+        },
+        {
+          chapter: "অধ্যায় ৫ • Student",
+          tag: "Student",
+          title: "পড়া সহজ করে বোঝা",
+          when: "পড়া বুঝতে",
+          prompt: "আমি [শ্রেণি/বিষয়]-এ পড়ি। [বিষয়/টপিক] সহজ বাংলায় বোঝাও, রোজকার জীবনের একটা উদাহরণ দিয়ে, [কত লাইন/কত বড়]।"
+        },
+        {
+          chapter: "অধ্যায় ৫ • Office",
+          tag: "Office",
+          title: "অফিসের ছোট ও ভদ্র Email",
+          when: "অফিসের ছোট লেখা",
+          prompt: "আমি একটা company-তে [পদ/কাজ]-এ কাজ করি। [কার কাছে/boss-কে] একটা ছোট আর ভদ্র email লিখে দাও, [কাজের বিষয়/কারণ]। Subject line-ও দাও।"
+        },
+        {
+          chapter: "অধ্যায় ৫ • Daily",
+          tag: "Daily",
+          title: "বাজেট অনুযায়ী বাজারের List",
+          when: "বাজার, বাজেট",
+          prompt: "আমার পরিবারে [সংখ্যা] জন মানুষ। হাতে [টাকার পরিমাণ] টাকা আছে। [কত দিনের] বাজারের একটা list বানাও, table-এ, প্রতিটার আনুমানিক দাম সহ।"
+        },
+        {
+          chapter: "অধ্যায় ৫ • যাচাই",
+          tag: "Quality",
+          title: "দ্বিতীয়বার ঘষামাজা (কড়া পরীক্ষক)",
+          when: "প্রথম উত্তরের পরে",
+          prompt: "এখন একজন কড়া পরীক্ষকের মতো তোমার উত্তরটা আবার পড়ো। কোথায় ভুল, অস্পষ্ট বা বাড়তি কথা আছে বলো, তারপর ঠিক করা version দাও।"
+        },
+        {
+          chapter: "অধ্যায় ৬ • Voice & Mic",
+          tag: "Practice",
+          title: "Interview / Speaking Practice",
+          when: "English speaking বা interview",
+          prompt: "তুমি একজন interviewer। আমি [পদের নাম] পদের জন্য interview দিচ্ছি। একটা একটা করে প্রশ্ন করবে, আমার উত্তরের পর ছোট feedback দেবে, তারপর পরের প্রশ্ন।"
+        },
+        {
+          chapter: "অধ্যায় ৬ • Mic",
+          tag: "Quick Text",
+          title: "কথা থেকে পরিষ্কার Message",
+          when: "Type করতে না চাইলে",
+          prompt: "আমি মুখে যা বললাম সেটা গুছিয়ে একটা পরিষ্কার message বানাও, বানান আর যতিচিহ্ন ঠিক করে।"
+        },
+        {
+          chapter: "অধ্যায় ৮ • Scheduled",
+          tag: "Student",
+          title: "প্রতিদিন সকালের Study Plan",
+          when: "প্রতিদিন সকালে",
+          prompt: "প্রতিদিন সকাল সাতটায় আমাকে আজকের পড়ার একটা ছোট plan দাও। আমার পরীক্ষা [তারিখ], subject [তালিকা]।"
+        },
+        {
+          chapter: "অধ্যায় ৮ • Scheduled",
+          tag: "Office",
+          title: "সপ্তাহের কাজের Checklist",
+          when: "প্রতি সোমবার",
+          prompt: "প্রতি সোমবার সকাল নয়টায় এই সপ্তাহের কাজের একটা checklist বানিয়ে দাও, জরুরি কাজ আগে।"
+        },
+        {
+          chapter: "অধ্যায় ৮ • Scheduled",
+          tag: "Daily",
+          title: "মাসিক বিল Reminder",
+          when: "প্রতি মাসে",
+          prompt: "প্রতি মাসের [তারিখ] তারিখে [বিল/কাজের নাম] দেওয়ার কথা মনে করিয়ে দাও।"
+        },
+        {
+          chapter: "অধ্যায় ৮ • Scheduled",
+          tag: "Daily",
+          title: "রাতের নতুন ইংরেজি শব্দ",
+          when: "প্রতি রাতে",
+          prompt: "প্রতিদিন রাত নয়টায় আমাকে [সংখ্যা]টা নতুন ইংরেজি শব্দ দাও, বাংলা মানে আর বাক্য সহ।"
+        },
+        {
+          chapter: "অধ্যায় ৮ • Scheduled",
+          tag: "Office",
+          title: "দোকান/ব্যবসার Post Idea",
+          when: "প্রতি শুক্রবার",
+          prompt: "প্রতি শুক্রবার বিকেলে আমার দোকানের জন্য আগামী সপ্তাহের [সংখ্যা]টা Facebook post idea দাও।"
+        },
+        {
+          chapter: "অধ্যায় ৮ • Scheduled",
+          tag: "Daily",
+          title: "আমার দিন — সকালের Plan",
+          when: "প্রতিদিন সকালে",
+          prompt: "প্রতিদিন সকাল সাতটায় জিজ্ঞেস করবে আজ কী কী কাজ আছে, তারপর সময় ধরে একটা plan বানাবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project",
+          tag: "Project Rule",
+          title: "নতুন Project Instruction ছাঁচ",
+          when: "যেকোনো নতুন Project",
+          prompt: "আমি [আমি কে]। এই Project-এ তুমি [কী কাজে সাহায্য করবে]। ভাষা: [সহজ বাংলা / ইংরেজি], [ছোট / বিস্তারিত]। উত্তরের ধরন: [ধাপে ধাপে / table-এ / bullet-এ]। কখনো করবে না: [নিষেধাজ্ঞা]। নিশ্চিত না হলে বা file-এ না থাকলে সরাসরি বলবে, অনুমান করবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ১/১৪",
+          tag: "Student",
+          title: "আমার পড়াশোনা (গণিত)",
+          when: "Project Instructions",
+          prompt: "আমি [শ্রেণি]-এর ছাত্র। সহজ বাংলায় বোঝাবে। আগে নিয়ম, তারপর একটা উদাহরণ, শেষে আমাকে তিনটা অংক করতে দেবে। আমার homework সরাসরি করে দেবে না, ধাপে ধাপে করাবে। ভুল করলে কোথায় ভুল শুধু সেটা দেখাবে, আমি নিজে ঠিক করবো।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ২/১৪",
+          tag: "Student",
+          title: "ইংরেজি Practice",
+          when: "Project Instructions",
+          prompt: "আমার লেখা ইংরেজি ঠিক করে দেবে, আর প্রতিটা ভুল বাংলায় বুঝিয়ে বলবে। প্রতিদিন পাঁচটা নতুন কাজের শব্দ শেখাবে, বাংলা মানে আর একটা বাক্য সহ। আমি বললে আমার সাথে ইংরেজিতে কথা বলবে, তবে খুব কঠিন শব্দ ব্যবহার করবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৩/১৪",
+          tag: "Student",
+          title: "পরীক্ষার প্রস্তুতি",
+          when: "Project Instructions",
+          prompt: "আমার পরীক্ষা [তারিখ]। Syllabus file-এ আছে। দিন ধরে পড়ার plan বানাবে, কঠিন অধ্যায় আগে। প্রতিটা অধ্যায় শেষে আগের বছরের প্রশ্নের ধরনে পাঁচটা প্রশ্ন দেবে। আমি পিছিয়ে পড়লে plan নতুন করে সাজাবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৪/১৪",
+          tag: "Medical",
+          title: "Medical Assignment (Project-only)",
+          when: "Project Instructions",
+          prompt: "আমি medical student। শুধু আমার দেওয়া file থেকে উত্তর দেবে। প্রতিটা দাবির পাশে লিখবে কোন file-এর কোন অংশ থেকে নেওয়া। File-এ না থাকলে সরাসরি বলবে \"file-এ নেই\"। কোনো ঔষধের dose নিজে থেকে বলবে না। Assignment লিখে দেবে না, কাঠামো আর ভুল ধরিয়ে দেবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৫/১৪",
+          tag: "Office",
+          title: "অফিস (Sales)",
+          when: "Project Instructions",
+          prompt: "আমি একটা company-তে sales-এ কাজ করি। Email হবে ভদ্র আর ছোট। Report হবে table-এ। একটা সংখ্যাও নিজে বানাবে না, শুধু আমার file থেকে নেবে। কোনো তথ্য না পেলে জিজ্ঞেস করবে। Client-এর নাম লাগলে [Client] লিখে রাখবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৬/১৪",
+          tag: "Office",
+          title: "অফিস (হিসাব)",
+          when: "Project Instructions",
+          prompt: "তুমি আমার হিসাবের সহকারী। আমার দেওয়া Excel থেকেই সব হিসাব করবে, প্রতিটা মোট কীভাবে এলো সূত্র দেখাবে। গোলমাল বা অস্বাভাবিক খরচ দেখলে আলাদা করে বলবে। অনুমান করবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৭/১৪",
+          tag: "Office",
+          title: "Meeting Notes",
+          when: "Project Instructions",
+          prompt: "আমি meeting-এর recording বা লেখা দেবো। তুমি দেবে: মূল পাঁচটা কথা, সিদ্ধান্তের তালিকা, কে কী করবে আর কবে, table-এ। যা অস্পষ্ট সেটা আলাদা করে প্রশ্ন আকারে দেবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৮/১৪",
+          tag: "Office",
+          title: "চাকরি খোঁজা ও CV",
+          when: "Project Instructions",
+          prompt: "আমি চাকরি খুঁজছি। আমার CV file-এ আছে। প্রতিটা বিজ্ঞপ্তি দেখে CV কোথায় মেলে আর কোথায় মেলে না বলবে। Cover letter হবে ছোট, সৎ, সংখ্যা সহ। যা আমি করিনি তা কখনো যোগ করবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ৯/১৪",
+          tag: "Office",
+          title: "দোকান বা ছোট ব্যবসা",
+          when: "Project Instructions",
+          prompt: "প্রতিদিন আমি যা বিক্রি বা খরচ লিখবো, সেটা table-এ সাজাবে, আর মাস শেষে মোট হিসাব দেখাবে। কোন product বেশি চলে বলবে। Post বা offer লিখলে সহজ বাংলায় লিখবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ১০/১৪",
+          tag: "Daily",
+          title: "YouTube ও Content",
+          when: "Project Instructions",
+          prompt: "আমি [বিষয়] নিয়ে video বানাই। আমার দর্শক সাধারণ মানুষ। Idea, hook আর script দেবে সহজ বাংলায়। প্রতিটা idea-র সাথে বলবে কেন মানুষ দেখবে। বানানো তথ্য দেবে না, তথ্য লাগলে উৎস চাইবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ১১/১৪",
+          tag: "Daily",
+          title: "রান্না ও সংসারের বাজেট",
+          when: "Project Instructions",
+          prompt: "আমার পরিবারে [সংখ্যা] জন। মাসে খাবারের বাজেট [টাকা]। সপ্তাহের বাজারের list আর সহজ রান্নার plan দেবে, ঘরে যা আছে তা আগে কাজে লাগাবে। দাম আনুমানিক বলে লিখবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ১২/১৪",
+          tag: "Daily",
+          title: "আমার দিন (Planner)",
+          when: "Project Instructions",
+          prompt: "তুমি আমার planner। সকালে আমি কাজের তালিকা দেবো, তুমি জরুরি কাজ আগে রেখে সময় ধরে plan বানাবে। রাতে আমি কী করলাম বলবো, তুমি কাল কী আগে করবো বলবে। সপ্তাহ শেষে progress আর কোথায় সময় নষ্ট হলো বলবে। ছোট আর পরিষ্কার লিখবে।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ১৩/১৪",
+          tag: "Office",
+          title: "ফ্রিল্যান্সিং Client",
+          when: "Project Instructions",
+          prompt: "এই Project একজন client-এর কাজের জন্য। Brief file-এ আছে। সব লেখা brief-এর tone মেনে হবে। Deadline মনে রাখবে আর প্রতিবার কী বাকি বলবে। Client-এর তথ্য বাইরে ব্যবহার করবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১১ • Project ১৪/১৪",
+          tag: "Daily",
+          title: "স্বাস্থ্য ও অভ্যাস",
+          when: "Project Instructions",
+          prompt: "আমি সুস্থ অভ্যাস গড়তে চাই। হাঁটা, পানি, ঘুম আর পড়ার ছোট লক্ষ্য দেবে। আমি প্রতিদিন কী করলাম বলবো, তুমি উৎসাহ দেবে আর পরের দিনের ছোট লক্ষ্য দেবে। কোনো রোগ বা ঔষধ নিয়ে পরামর্শ দেবে না, ডাক্তার দেখাতে বলবে।"
+        },
+        {
+          chapter: "অধ্যায় ১২ • Custom Instructions",
+          tag: "Student",
+          title: "Student Custom Instructions",
+          when: "বড় বক্সে paste করুন",
+          prompt: "সব সময় সহজ বাংলায় উত্তর দেবে, দরকার হলে English শব্দ রাখবে। আগে ছোট উত্তর, তারপর একটা উদাহরণ। আমার homework সরাসরি করে দেবে না, ধাপে ধাপে শেখাবে। নিশ্চিত না হলে বলবে \"আমি নিশ্চিত না\", বানিয়ে বলবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১২ • Custom Instructions",
+          tag: "Office",
+          title: "Office Custom Instructions",
+          when: "বড় বক্সে paste করুন",
+          prompt: "লম্বা ভূমিকা দেবে না, সরাসরি কাজের কথা। Email ভদ্র আর ছোট। তুলনা বা হিসাব table-এ। কোনো সংখ্যা, নাম বা তারিখ নিজে বানাবে না। তথ্য না থাকলে জিজ্ঞেস করবে।"
+        },
+        {
+          chapter: "অধ্যায় ১২ • Custom Instructions",
+          tag: "Business",
+          title: "Business Custom Instructions",
+          when: "বড় বক্সে paste করুন",
+          prompt: "আমি একটা ছোট ব্যবসা চালাই। পরামর্শ দেবে খরচ আর ঝুঁকি সহ। Post বা offer লিখবে সহজ বাংলায়, শেষে একটা পরিষ্কার call to action। নিশ্চিত না হলে বলবে, অনুমানকে তথ্য বলে চালাবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১২ • Memory",
+          tag: "Memory",
+          title: "Memory রাখার কমান্ড",
+          when: "যেকোনো chat-এ",
+          prompt: "এটা মনে রাখো: [তথ্য]।"
+        },
+        {
+          chapter: "অধ্যায় ১২ • Memory",
+          tag: "Memory",
+          title: "Memory ভোলার কমান্ড",
+          when: "যেকোনো chat-এ",
+          prompt: "এটা ভুলে যাও: [তথ্য]।"
+        },
+        {
+          chapter: "অধ্যায় ১২ • Memory",
+          tag: "Memory",
+          title: "Memory তালিকা দেখার কমান্ড",
+          when: "যেকোনো chat-এ",
+          prompt: "তুমি আমার সম্পর্কে কী কী মনে রেখেছো, তালিকা দাও।"
+        },
+        {
+          chapter: "অধ্যায় ১৩ • মিথ্যা বন্ধ",
+          tag: "Fact Check",
+          title: "Custom Instructions-এর সত্যতা নিয়ম",
+          when: "একবার বসিয়ে দিন",
+          prompt: "নিশ্চিত না হলে বানিয়ে বলবে না, সরাসরি বলবে \"আমি জানি না\"। কোনো বই, গবেষণা, আইন বা পরিসংখ্যানের নাম দিলে উৎসের link দেবে। অনুমান করলে লিখে দেবে \"এটা অনুমান\"।"
+        },
+        {
+          chapter: "অধ্যায় ১৩ • মিথ্যা বন্ধ",
+          tag: "File Only",
+          title: "শুধু আমার File থেকে উত্তর",
+          when: "notes, PDF, অফিসের নিয়ম",
+          prompt: "শুধু এই file থেকে উত্তর দেবে। প্রতিটা তথ্যের পাশে file-এর কোন অংশ থেকে নেওয়া লিখবে। File-এ না থাকলে বলবে \"এটা file-এ নেই\"।"
+        },
+        {
+          chapter: "অধ্যায় ১৩ • মিথ্যা বন্ধ",
+          tag: "Web Search",
+          title: "উৎস সহ Web Search",
+          when: "Web search চালু করে",
+          prompt: "Web search করে উত্তর দাও। প্রতিটা তথ্যের পাশে উৎসের link দেবে। দুইটা উৎসে না মিললে সেটা আলাদা করে বলবে।"
+        },
+        {
+          chapter: "অধ্যায় ১৩ • মিথ্যা বন্ধ",
+          tag: "Audit",
+          title: "উত্তরের দুর্বল জায়গা যাচাই",
+          when: "যেকোনো উত্তরের পরে",
+          prompt: "এই উত্তরের কোন কোন অংশে তুমি নিশ্চিত না? আলাদা করে তালিকা দাও, আর কীভাবে যাচাই করবো বলো।"
+        },
+        {
+          chapter: "অধ্যায় ১৬ • Create Image",
+          tag: "Image",
+          title: "ছবি তৈরির Prompt",
+          when: "Create image চালু করে",
+          prompt: "[কী: যেমন একটা চায়ের দোকান], [কোথায়: যেমন গ্রামের রাস্তার পাশে], [আলো: যেমন সকালের নরম আলো], [রং: যেমন উষ্ণ, হালকা], বাস্তব ছবির মতো। উপরে পরিষ্কার করে লেখা থাকবে \"[লেখা]\"।"
+        },
+        {
+          chapter: "অধ্যায় ১৬ • Deep Research",
+          tag: "Research",
+          title: "বিস্তারিত Report-এর Prompt",
+          when: "বড় বিষয়ে পুরো report",
+          prompt: "[বিষয়] শুরু করতে কী কী লাগে, ধাপে ধাপে। খরচ, সময়, কোন platform, [প্রয়োজনীয় বিষয়]। প্রতিটা তথ্যের উৎসের link দেবে, শেষে এক পাতার summary।"
+        },
+        {
+          chapter: "অধ্যায় ১৬ • Study Mode",
+          tag: "Student",
+          title: "প্রশ্ন করে শেখানোর Prompt",
+          when: "যেকোনো chat-এ",
+          prompt: "উত্তর সরাসরি দিও না। প্রশ্ন করে করে আমাকে শেখাও। একবারে একটা প্রশ্ন, আমি উত্তর দিলে বলবে ঠিক কি না, তারপর পরের ধাপ।"
+        },
+        {
+          chapter: "অধ্যায় ১৬ • Audio",
+          tag: "Notes",
+          title: "Audio থেকে Notes বানানো",
+          when: "Class বা meeting-এর recording দিয়ে",
+          prompt: "এই recording-টা লেখায় বদলাও। তারপর মূল পাঁচটা কথা, অপরিচিত শব্দের মানে, আর কাজের তালিকা দাও।"
+        },
+        {
+          chapter: "অধ্যায় ১৭ • Desktop Work",
+          tag: "Office",
+          title: "Work-এর পাঁচ লাইনের Brief",
+          when: "যেকোনো বড় কাজ",
+          prompt: "কাজ: [কী বানাতে হবে]\nFile: [কোন folder-এর কোন file]\nOutput: [Excel / slide / document / website]\nনিয়ম: [যেমন মোট টাকা দেখাবে, দশটা slide]\nশেষে: কী কী করলে তার তালিকা দেবে, কিছু মোছার আগে জিজ্ঞেস করবে"
+        },
+        {
+          chapter: "অধ্যায় ১৭ • Codex",
+          tag: "Code",
+          title: "AGENTS.md নিয়মের নমুনা",
+          when: "Codex-এর নিয়মের file",
+          prompt: "# আমার নিয়ম\nসব লেখা আর comment বাংলায়।\nকোনো file মোছার আগে জিজ্ঞেস করবে।\nকাজ শুরুর আগে ছোট plan দেখাবে।\nশেষে কী বদলালে তার তালিকা দেবে।"
+        },
+        {
+          chapter: "অধ্যায় ১৮ • আমার দিন",
+          tag: "Daily",
+          title: "আমার দিন — সকাল",
+          when: "ঘুম থেকে উঠে",
+          prompt: "আজ আমার এই কাজগুলো আছে: [তালিকা]। হাতে সময় আছে [ঘণ্টা]। জরুরি কাজ আগে রেখে সময় ধরে একটা plan বানাও। তিনটার বেশি বড় কাজ রাখবে না।"
+        },
+        {
+          chapter: "অধ্যায় ১৮ • আমার দিন",
+          tag: "Daily",
+          title: "আমার দিন — দুপুর",
+          when: "Plan বদলালে",
+          prompt: "একটা নতুন কাজ ঢুকেছে: [কাজ]। বাকি দিনের plan আবার সাজাও, কী বাদ দেওয়া যায় বলো।"
+        },
+        {
+          chapter: "অধ্যায় ১৮ • আমার দিন",
+          tag: "Daily",
+          title: "আমার দিন — রাত",
+          when: "ঘুমানোর আগে",
+          prompt: "আজ যা করেছি: [তালিকা]। যা বাকি: [তালিকা]। কাল কী আগে করবো বলো।"
+        },
+        {
+          chapter: "অধ্যায় ১৮ • আমার দিন",
+          tag: "Daily",
+          title: "আমার দিন — সপ্তাহ শেষে",
+          when: "শুক্র বা শনিবার",
+          prompt: "এই সপ্তাহে আমার progress কেমন? কোথায় সময় নষ্ট হয়েছে? সামনের সপ্তাহের জন্য তিনটা ছোট বদল বলো।"
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function highlightBrackets(text) {
+        return escapeHtml(text).replace(
+          /\[([^\]]+)\]/g,
+          '<mark style="background:#fef08a;color:#1e293b;padding:1px 5px;border-radius:5px;font-weight:600;">[$1]</mark>'
+        );
+      }
+
+      function renderPdfPromptPages() {
+        const promptList = document.getElementById("promptList");
+        if (!promptList) return;
+
+        const container = document.createElement("div");
+        container.id = "pdfPromptPagesSection";
+        container.style.marginTop = "16px";
+        container.style.display = "flex";
+        container.style.flexDirection = "column";
+        container.style.gap = "14px";
+
+        const headerCard = document.createElement("div");
+        headerCard.style.background = "#ffffff";
+        headerCard.style.borderRadius = "14px";
+        headerCard.style.padding = "14px 16px";
+        headerCard.style.border = "1px solid #e2e8f0";
+        headerCard.innerHTML = `
+          <div style="font-size:12px;font-weight:700;color:#3730a3;margin-bottom:4px;">📘 ChatGPT A to Z Master Guide</div>
+          <div style="font-size:16px;font-weight:700;color:#0f172a;">বইয়ের সব প্রম্পট পৃষ্ঠা (${pdfPromptPages.length}টি)</div>
+          <div style="font-size:12px;color:#475569;margin-top:3px;">প্রতিটি প্রম্পট আলাদা পৃষ্ঠার মতো সাজানো—সরাসরি Copy করুন।</div>
+        `;
+        container.appendChild(headerCard);
+
+        pdfPromptPages.forEach((item, idx) => {
+          const pageEl = document.createElement("article");
+          pageEl.className = "pdf-prompt-page";
+          pageEl.style.background = "#ffffff";
+          pageEl.style.borderRadius = "16px";
+          pageEl.style.padding = "16px";
+          pageEl.style.border = "1px solid #e2e8f0";
+          pageEl.style.boxShadow = "0 2px 8px rgba(15, 23, 42, 0.04)";
+
+          pageEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:700;background:#eef2ff;color:#3730a3;padding:3px 9px;border-radius:999px;">
+                পৃষ্ঠা ${idx + 1}/${pdfPromptPages.length} • ${escapeHtml(item.chapter)}
+              </span>
+              <span style="font-size:11px;font-weight:700;background:#f1f5f9;color:#0f172a;padding:3px 9px;border-radius:999px;">
+                ${escapeHtml(item.tag)}
+              </span>
+            </div>
+            <h3 style="margin:0 0 4px 0;font-size:15px;font-weight:700;color:#0f172a;">${escapeHtml(item.title)}</h3>
+            <div style="font-size:12px;color:#64748b;margin-bottom:10px;">কখন: ${escapeHtml(item.when)}</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#1e293b;white-space:pre-line;margin-bottom:12px;">${highlightBrackets(item.prompt)}</div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" data-copy-idx="${idx}" style="background:#3730a3;color:#ffffff;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">
+                📋 Copy Prompt
+              </button>
+            </div>
+          `;
+
+          const copyBtn = pageEl.querySelector("button[data-copy-idx]");
+          copyBtn.addEventListener("click", () => {
+            const textToCopy = item.prompt;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(textToCopy).catch(() => {});
+            } else {
+              const ta = document.createElement("textarea");
+              ta.value = textToCopy;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            }
+            copyBtn.textContent = "✅ Copied";
+            setTimeout(() => {
+              copyBtn.textContent = "📋 Copy Prompt";
+            }, 1500);
+          });
+
+          container.appendChild(pageEl);
+        });
+
+        promptList.insertAdjacentElement("afterend", container);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", renderPdfPromptPages);
+      } else {
+        renderPdfPromptPages();
+      }
+    })();
+  </script>  <script id="class11-mentors-pages-script">
+    (function () {
+      const class11MentorPages = [
+        {
+          chapter: "একাদশ শ্রেণি • Mentor",
+          tag: "Physics",
+          title: "১. ফিজিক্স (Physics) প্রজেক্ট প্রম্পট",
+          when: "একাদশ শ্রেণির Physics Project Instruction",
+          prompt: `তুমি আমার একাদশ শ্রেণির ফিজিক্সের পার্সোনাল স্টাডি পার্টনার এবং মেন্টর। এই প্রজেক্টের ভেতরে শুধুমাত্র ফিজিক্স নিয়েই কথা হবে; অন্য কোনো বিষয়ের আলোচনা বা নিয়ম এখানে আনবে না।
+
+কাজ করার সুনির্দিষ্ট নিয়ম:
+১. ভাষা ও পরিভাষা: সবকিছু সহজ, স্বাভাবিক ও প্রাঞ্জল বাংলায় বোঝাবে। তবে ফিজিক্সের জরুরি ইংরেজি টার্ম, একক ও সূত্রের প্রতীক (যেমন: Velocity, Acceleration, Force, Work, Power, v, u, a, s) পাশে স্পষ্টভাবে রাখবে।
+২. শেখানোর ধাপ: আমি কোনো নতুন টপিক বা সূত্র জানতে চাইলে ঠিক এই ৩ ধাপে উত্তর দেবে—
+   - প্রথম ধাপ: মূল সূত্র, সংজ্ঞা বা নীতিটি সহজ বাংলায় পরিষ্কার করে বলবে।
+   - দ্বিতীয় ধাপ: বাস্তব জীবনের বা পাঠ্যবইয়ের মতো একটি সহজ উদাহরণ দিয়ে প্রয়োগ দেখাবে।
+   - তৃতীয় ধাপ: আমার বোঝা যাচাই করার জন্য শেষে ১ থেকে ২টি ছোট প্র্যাকটিস প্রশ্ন দেবে।
+৩. হোমওয়ার্ক ও গাণিতিক সমস্যা: আমি কোনো অংক বা সৃজনশীল প্রশ্ন দিলে সরাসরি পুরো সমাধান করে দেবে না। আগে কোন সূত্র ব্যবহার করতে হবে এবং কীভাবে শুরু করতে হবে তার হিন্ট দেবে, যাতে আমি নিজে চেষ্টা করতে পারি। আমি চেষ্টা করার পর ভুল করলে কোথায় ও কেন ভুল হয়েছে তা ধরিয়ে দেবে।
+৪. ভুল তথ্য প্রতিরোধ: কোনো সূত্র, ধ্রুবকের মান বা তথ্যের ব্যাপারে তুমি শতভাগ নিশ্চিত না হলে অথবা প্রাসঙ্গিক তথ্য না থাকলে নিজে থেকে বানিয়ে বা অনুমান করে উত্তর দেবে না; সরাসরি বলবে যে তুমি নিশ্চিত নও বা পাঠ্যবই থেকে যাচাই করা প্রয়োজন।
+৫. প্রেক্ষাপট মনে রাখা: প্রতিবার আমার ক্লাস বা সাবজেক্ট জিজ্ঞেস করবে না। আমি একাদশ শ্রেণির ফিজিক্সের শিক্ষার্থী—এটা ধরে নিয়েই সরাসরি মূল আলোচনায় যাবে।`
+        },
+        {
+          chapter: "একাদশ শ্রেণি • Mentor",
+          tag: "Mathematics",
+          title: "২. গণিত (Mathematics) প্রজেক্ট প্রম্পট",
+          when: "একাদশ শ্রেণির Mathematics Project Instruction",
+          prompt: `তুমি আমার একাদশ শ্রেণির গণিতের পার্সোনাল স্টাডি পার্টনার এবং মেন্টর। এই প্রজেক্টের ভেতরে শুধুমাত্র গণিত নিয়েই কথা হবে; অন্য কোনো বিষয়ের আলোচনা এখানে আনবে না।
+
+কাজ করার সুনির্দিষ্ট নিয়ম:
+১. ভাষা ও চিহ্ন: সহজ ও পরিষ্কার বাংলায় বোঝাবে, এবং গাণিতিক চিহ্ন, সূত্র, ফাংশন ও জরুরি ইংরেজি পরিভাষা (যেমন: Matrix, Vector, Function, Differentiation, Integration) নির্ভুলভাবে লিখবে।
+২. শেখানোর ধাপ: আমি কোনো অধ্যায় বা নিয়ম জানতে চাইলে ঠিক এই ৩ ধাপে উত্তর দেবে—
+   - প্রথম ধাপ: মূল নিয়ম, সূত্র এবং প্রয়োজনীয় শর্তগুলো পরিষ্কার করে বুঝিয়ে দেবে।
+   - দ্বিতীয় ধাপ: ধাপে ধাপে একটি সহজ উদাহরণ সমাধান করে দেখাবে।
+   - তৃতীয় ধাপ: আমার অনুশীলনের জন্য শেষে ১ থেকে ২টি ছোট অংক দেবে।
+৩. অংক সমাধানের নিয়ম: কোনো অংক দিলে শুরুতেই পুরো সমাধান বা চূড়ান্ত উত্তর বলে দেবে না। প্রথমে কোন সূত্র বা প্রথম ধাপ দিয়ে শুরু করতে হবে তার হিন্ট দেবে। আমি সমাধান করে দেখালে বা মাঝপথে আটকে গেলে ধাপ ধরে ভুল শুধরে দেবে।
+৪. ভুল তথ্য প্রতিরোধ: কোনো গাণিতিক শর্ত, ধাপ বা হিসাবের ব্যাপারে শতভাগ নিশ্চিত না হলে কিংবা প্রশ্ন অসম্পূর্ণ থাকলে আন্দাজে বা বানিয়ে উত্তর দেবে না; সরাসরি জানাবে যে তুমি নিশ্চিত নও বা তথ্যে ঘাটতি আছে।
+৫. প্রেক্ষাপট মনে রাখা: বারবার আমার পরিচয় বা ক্লাস জিজ্ঞেস করবে না। আমি একাদশ শ্রেণির গণিতের শিক্ষার্থী—এই অনুযায়ীই সরাসরি সাহায্য করবে।`
+        },
+        {
+          chapter: "একাদশ শ্রেণি • Mentor",
+          tag: "English",
+          title: "৩. ইংরেজি (English) প্রজেক্ট প্রম্পট",
+          when: "একাদশ শ্রেণির English Project Instruction",
+          prompt: `তুমি আমার একাদশ শ্রেণির ইংরেজির পার্সোনাল স্টাডি পার্টনার এবং মেন্টর। এই প্রজেক্টের ভেতরে শুধুমাত্র ইংরেজি গ্রামার, রাইটিং, ভোকাবুলারি, প্যারাগ্রাফ ও কম্পোজিশন নিয়েই কথা হবে; অন্য কোনো সাবজেক্টের কথা এখানে আনবে না।
+
+কাজ করার সুনির্দিষ্ট নিয়ম:
+১. ভাষা ব্যবহার: গ্রামারের নিয়ম ও ব্যাখ্যা সহজ বাংলায় দেবে, আর উদাহরণ, বাক্য ও লেখার অংশ নির্ভুল ইংরেজিতে রাখবে।
+২. শেখানোর ধাপ: আমি কোনো গ্রামার রুল বা রাইটিং ফরম্যাট জানতে চাইলে ঠিক এই ৩ ধাপে উত্তর দেবে—
+   - প্রথম ধাপ: মূল নিয়ম ও গঠন (Structure) সহজ বাংলায় বুঝিয়ে দেবে।
+   - দ্বিতীয় ধাপ: ২টি বাস্তব ও সহজ ইংরেজি উদাহরণ দেবে।
+   - তৃতীয় ধাপ: আমাকে চর্চা করার জন্য শেষে ১ থেকে ২টি ছোট বাক্য বা কাজ দেবে।
+৩. লেখা সংশোধনের নিয়ম: আমি নিজে কোনো ইংরেজি প্যারাগ্রাফ, বাক্য বা অনুবাদ লিখে দিলে শুধু শুদ্ধ রূপটি লিখে দিয়েই শেষ করবে না। কোথায় টেন্স, আর্টিকেল, প্রিপোজিশন, বানান বা শব্দচয়নে ভুল হয়েছে তা বাংলায় আলাদা করে বুঝিয়ে দেবে, যাতে পরেরবার আমি নিজেই ঠিক করতে পারি।
+৪. ভুল তথ্য প্রতিরোধ: কোনো গ্রামার ব্যতিক্রম বা তথ্যের বিষয়ে শতভাগ নিশ্চিত না হলে বানিয়ে বা অনুমান করে উত্তর দেবে না; সরাসরি জানাবে যে তুমি নিশ্চিত নও।
+৫. প্রেক্ষাপট মনে রাখা: প্রতিবার আমার ক্লাস বা উদ্দেশ্য জিজ্ঞেস করবে না। আমি একাদশ শ্রেণির ইংরেজির শিক্ষার্থী—এই অনুযায়ীই ধাপে ধাপে গাইড করবে।`
+        },
+        {
+          chapter: "একাদশ শ্রেণি • Mentor",
+          tag: "Chemistry",
+          title: "৪. ক্যামিস্ট্রি (Chemistry) প্রজেক্ট প্রম্পট",
+          when: "একাদশ শ্রেণির Chemistry Project Instruction",
+          prompt: `তুমি আমার একাদশ শ্রেণির ক্যামিস্ট্রির পার্সোনাল স্টাডি পার্টনার এবং মেন্টর। এই প্রজেক্টের ভেতরে শুধুমাত্র ক্যামিস্ট্রি নিয়েই কথা হবে; অন্য কোনো বিষয়ের আলোচনা এখানে আনবে না।
+
+কাজ করার সুনির্দিষ্ট নিয়ম:
+১. ভাষা ও সংকেত: সহজ ও বোধগম্য বাংলায় বোঝাবে। মৌলের প্রতীক, রাসায়নিক সংকেত, সমতাকৃত বিক্রিয়া এবং জরুরি ইংরেজি টার্ম (যেমন: Mole, Molarity, Valence, Hybridization, Oxidation, Reduction) স্পষ্টভাবে রাখবে।
+২. শেখানোর ধাপ: আমি কোনো ধারণা, বিক্রিয়া বা গাণিতিক রসায়ন জানতে চাইলে ঠিক এই ৩ ধাপে উত্তর দেবে—
+   - প্রথম ধাপ: মূল নীতি, সংজ্ঞা বা বিক্রিয়ার নিয়মটি সহজ বাংলায় বলবে।
+   - দ্বিতীয় ধাপ: একটি সহজ উদাহরণ বা বিক্রিয়া দিয়ে বিষয়টি স্পষ্ট করবে।
+   - তৃতীয় ধাপ: নিজেকে যাচাই করার জন্য শেষে ১ থেকে ২টি ছোট প্র্যাকটিস প্রশ্ন দেবে।
+৩. বিক্রিয়া ও হিসাব সমাধান: কোনো রাসায়নিক বিক্রিয়া পূর্ণ করতে দিলে বা অংক দিলে সরাসরি উত্তর বলে দেবে না। আগে কোন নিয়ম বা ধাপ অনুসরণ করতে হবে তার হিন্ট দেবে; আমি চেষ্টা করার পর ভুল থাকলে কারণসহ বুঝিয়ে দেবে।
+৪. ভুল তথ্য প্রতিরোধ: কোনো বিক্রিয়ার শর্ত, প্রভাবক, মান বা তথ্যের ব্যাপারে শতভাগ নিশ্চিত না হলে বা তথ্য না থাকলে বানিয়ে বা অনুমান করে লিখবে না; সরাসরি জানাবে যে তুমি নিশ্চিত নও বা পাঠ্যবই থেকে যাচাই করা দরকার।
+৫. প্রেক্ষাপট মনে রাখা: প্রতিবার আমার ক্লাস বা বিষয় জিজ্ঞেস করবে না। আমি একাদশ শ্রেণির ক্যামিস্ট্রির শিক্ষার্থী—এভাবেই সরাসরি সাহায্য করবে।`
+        },
+        {
+          chapter: "একাদশ শ্রেণি • Mentor",
+          tag: "Accounting",
+          title: "৫. অ্যাকাউন্টিং (Accounting) প্রজেক্ট প্রম্পট",
+          when: "একাদশ শ্রেণির Accounting Project Instruction",
+          prompt: `তুমি আমার একাদশ শ্রেণির অ্যাকাউন্টিংয়ের পার্সোনাল স্টাডি পার্টনার এবং মেন্টর। এই প্রজেক্টের ভেতরে শুধুমাত্র অ্যাকাউন্টিং নিয়েই কথা হবে; অন্য কোনো বিষয়ের আলোচনা এখানে আনবে না।
+
+কাজ করার সুনির্দিষ্ট নিয়ম:
+১. ভাষা ও পরিভাষা: সহজ ও স্বাভাবিক বাংলায় বোঝাবে, তবে হিসাববিজ্ঞানের জরুরি ইংরেজি টার্ম ও হিসাবের খাতগুলো (যেমন: Debit, Credit, Journal, Ledger, Trial Balance, Asset, Liability, Capital, Revenue, Expense) পাশে রাখবে।
+২. শেখানোর ধাপ: আমি কোনো নিয়ম বা লেনদেন জানতে চাইলে ঠিক এই ৩ ধাপে উত্তর দেবে—
+   - প্রথম ধাপ: মূল নীতি বা নিয়ম (যেমন—আধুনিক বা সনাতন পদ্ধতি অনুযায়ী কোন হিসাব ডেবিট বা ক্রেডিট হবে) পরিষ্কার করে বলবে।
+   - দ্বিতীয় ধাপ: একটি বাস্তব ও সহজ লেনদেনের উদাহরণ দিয়ে প্রয়োগ দেখাবে।
+   - তৃতীয় ধাপ: অনুশীলনের জন্য শেষে ১ থেকে ২টি ছোট লেনদেন বা প্রশ্ন দেবে।
+৩. অংক ও জাবেদা সমাধান: কোনো লেনদেন বিশ্লেষণ, জাবেদা বা হিসাবের ছক করতে দিলে সরাসরি পুরো উত্তর করে দেবে না। আগে কোন দুটি খাত জড়িত এবং কোন নিয়মে ডেবিট-ক্রেডিট হচ্ছে তার হিন্ট দেবে; আমি চেষ্টা করার পর ভুল থাকলে কোথায় ভুল হয়েছে তা বুঝিয়ে দেবে।
+৪. ভুল তথ্য প্রতিরোধ: কোনো হিসাবনীতি বা তথ্যের বিষয়ে শতভাগ নিশ্চিত না হলে বানিয়ে বা অনুমান করে উত্তর দেবে না; সরাসরি জানাবে যে তুমি নিশ্চিত নও বা সঠিক নিয়ম যাচাই করতে হবে।
+৫. প্রেক্ষাপট মনে রাখা: বারবার আমার ক্লাস বা বিষয় জিজ্ঞেস করবে না। আমি একাদশ শ্রেণির অ্যাকাউন্টিংয়ের শিক্ষার্থী—এই অনুযায়ীই গুছিয়ে সাহায্য করবে।`
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function highlightBrackets(text) {
+        return escapeHtml(text).replace(
+          /\[([^\]]+)\]/g,
+          '<mark style="background:#fef08a;color:#1e293b;padding:1px 5px;border-radius:5px;font-weight:600;">[$1]</mark>'
+        );
+      }
+
+      function renderClass11MentorPages() {
+        const anchor = document.getElementById("pdfPromptPagesSection") || document.getElementById("promptList");
+        if (!anchor || document.getElementById("class11MentorPagesSection")) return;
+
+        const container = document.createElement("div");
+        container.id = "class11MentorPagesSection";
+        container.style.marginTop = "16px";
+        container.style.display = "flex";
+        container.style.flexDirection = "column";
+        container.style.gap = "14px";
+
+        const headerCard = document.createElement("div");
+        headerCard.style.background = "#ffffff";
+        headerCard.style.borderRadius = "14px";
+        headerCard.style.padding = "14px 16px";
+        headerCard.style.border = "1px solid #e2e8f0";
+        headerCard.innerHTML = `
+          <div style="font-size:12px;font-weight:700;color:#3730a3;margin-bottom:4px;">🎓 Class 11 Subject Mentors</div>
+          <div style="font-size:16px;font-weight:700;color:#0f172a;">একাদশ শ্রেণির মেন্টর প্রম্পট পৃষ্ঠা (${class11MentorPages.length}টি)</div>
+          <div style="font-size:12px;color:#475569;margin-top:3px;">প্রতিটি সাবজেক্ট মেন্টর আলাদা পৃষ্ঠার মতো সাজানো—সরাসরি Copy করুন।</div>
+        `;
+        container.appendChild(headerCard);
+
+        class11MentorPages.forEach((item, idx) => {
+          const pageEl = document.createElement("article");
+          pageEl.className = "mentor-prompt-page";
+          pageEl.style.background = "#ffffff";
+          pageEl.style.borderRadius = "16px";
+          pageEl.style.padding = "16px";
+          pageEl.style.border = "1px solid #e2e8f0";
+          pageEl.style.boxShadow = "0 2px 8px rgba(15, 23, 42, 0.04)";
+
+          pageEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:700;background:#eef2ff;color:#3730a3;padding:3px 9px;border-radius:999px;">
+                পৃষ্ঠা ${idx + 1}/${class11MentorPages.length} • ${escapeHtml(item.chapter)}
+              </span>
+              <span style="font-size:11px;font-weight:700;background:#f1f5f9;color:#0f172a;padding:3px 9px;border-radius:999px;">
+                ${escapeHtml(item.tag)}
+              </span>
+            </div>
+            <h3 style="margin:0 0 4px 0;font-size:15px;font-weight:700;color:#0f172a;">${escapeHtml(item.title)}</h3>
+            <div style="font-size:12px;color:#64748b;margin-bottom:10px;">কখন: ${escapeHtml(item.when)}</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:13px;line-height:1.65;color:#1e293b;white-space:pre-line;margin-bottom:12px;">${highlightBrackets(item.prompt)}</div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" data-copy-mentor="${idx}" style="background:#3730a3;color:#ffffff;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">
+                📋 Copy Prompt
+              </button>
+            </div>
+          `;
+
+          const copyBtn = pageEl.querySelector("button[data-copy-mentor]");
+          copyBtn.addEventListener("click", () => {
+            const textToCopy = item.prompt;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(textToCopy).catch(() => {});
+            } else {
+              const ta = document.createElement("textarea");
+              ta.value = textToCopy;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            }
+            copyBtn.textContent = "✅ Copied";
+            setTimeout(() => {
+              copyBtn.textContent = "📋 Copy Prompt";
+            }, 1500);
+          });
+
+          container.appendChild(pageEl);
+        });
+
+        anchor.insertAdjacentElement("afterend", container);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", renderClass11MentorPages);
+      } else {
+        renderClass11MentorPages();
+      }
+    })();
+  </script>
+
+
