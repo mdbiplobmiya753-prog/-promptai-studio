@@ -19,16 +19,17 @@
   --radius: 16px;
 }
 
-body.dark-mode {
-  --bg: #141b2d;
+body.dark-mode,
+body[data-theme="dark"] {
+  --bg: #0f172a;
   --surface: #1e293b;
   --surface-2: #273549;
   --copy-box: #162032;
   --text: #f8fafc;
   --muted: #cbd5e1;
-  --border: rgba(248, 250, 252, 0.14);
+  --border: rgba(248, 250, 252, 0.16);
   --logo-solid: #4f46e5;
-  --shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  --shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
 }
 
 *,
@@ -42,8 +43,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--text);
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100%;
   overflow-x: clip;
@@ -56,6 +57,8 @@ body {
   margin: 0 auto;
   min-height: 100dvh;
   padding-bottom: 96px;
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
 }
 
 /* Fixed Top Header */
@@ -72,7 +75,8 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  background: var(--surface);
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
   border-bottom: 2px solid var(--accent-violet);
 }
 
@@ -131,17 +135,17 @@ body {
   flex-shrink: 0;
 }
 
-/* Fixed Search Bar right below Top Header */
+/* Fixed Search Bar cleanly below Top Header */
 .search-wrap {
   position: fixed;
-  top: 76px;
+  top: 84px;
   left: 14px;
   right: 14px;
   max-width: 692px;
   margin: 0 auto;
   z-index: 1000;
-  background: var(--bg);
-  padding: 6px 0 8px;
+  background-color: var(--bg) !important;
+  padding: 8px 0 10px;
 }
 
 .search-input,
@@ -150,8 +154,8 @@ body {
   width: 100%;
   border-radius: 12px;
   border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
   font-size: 0.94rem;
   outline: none;
 }
@@ -167,7 +171,7 @@ body {
   height: 46px;
   padding: 10px 42px 10px 16px;
   border-radius: 999px;
-  box-shadow: 0 3px 10px rgba(24, 32, 50, 0.08);
+  box-shadow: var(--shadow);
   font-size: 0.92rem;
 }
 
@@ -191,7 +195,7 @@ body {
 
 /* Main Content */
 .main-scroll {
-  padding: 138px 16px 24px;
+  padding: 156px 16px 24px;
 }
 
 .tab-view {
@@ -204,7 +208,8 @@ body {
 
 /* Hero Intro Card */
 .hero-intro-card {
-  background: var(--surface);
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
   border: 1.5px solid var(--border);
   border-top: 4px solid var(--accent-violet);
   border-radius: 18px;
@@ -254,7 +259,8 @@ body {
   color: var(--logo-solid);
 }
 
-body.dark-mode .hero-intro-card h2 {
+body.dark-mode .hero-intro-card h2,
+body[data-theme="dark"] .hero-intro-card h2 {
   color: #a5b4fc;
 }
 
@@ -300,7 +306,7 @@ body.dark-mode .hero-intro-card h2 {
   padding: 8px;
   margin-bottom: 14px;
   border-radius: 14px;
-  background: var(--surface);
+  background-color: var(--surface) !important;
   border: 1.5px solid var(--border);
   scrollbar-width: none;
 }
@@ -335,7 +341,8 @@ body.dark-mode .hero-intro-card h2 {
 }
 
 .prompt-card {
-  background: var(--surface);
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
   border: 1.5px solid var(--border);
   border-left: 5px solid var(--accent-teal);
   border-radius: var(--radius);
@@ -395,10 +402,10 @@ body.dark-mode .hero-intro-card h2 {
 .prompt-preview {
   margin: 12px 0;
   padding: 13px;
-  background: var(--copy-box);
+  background-color: var(--copy-box) !important;
   border: 1px solid var(--border);
   border-radius: 12px;
-  color: var(--text);
+  color: var(--text) !important;
   font-size: 0.88rem;
   line-height: 1.62;
   white-space: pre-line;
@@ -416,7 +423,8 @@ body.dark-mode .hero-intro-card h2 {
   border: 1px solid rgba(109, 40, 217, 0.3);
 }
 
-body.dark-mode .bracket-pill {
+body.dark-mode .bracket-pill,
+body[data-theme="dark"] .bracket-pill {
   color: #ddd6fe;
   background: rgba(139, 92, 246, 0.24);
   border-color: rgba(167, 139, 250, 0.45);
@@ -470,7 +478,8 @@ body.dark-mode .bracket-pill {
 
 /* Create Form */
 .form-card {
-  background: var(--surface);
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
@@ -572,7 +581,7 @@ body.dark-mode .bracket-pill {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  background: var(--surface);
+  background-color: var(--surface) !important;
   border-top: 2px solid var(--border);
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -6px 20px rgba(24, 32, 50, 0.14);
@@ -605,3 +614,164 @@ body.dark-mode .bracket-pill {
   background: var(--accent-amber);
 }
 
+.nav-btn.active {
+  opacity: 1;
+  border-color: #182032;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+body.dark-mode .nav-btn.active,
+body[data-theme="dark"] .nav-btn.active {
+  border-color: #ffffff;
+}
+
+.nav-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.nav-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Formatter Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 720px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 16px 16px 24px;
+  border-top: 3px solid var(--accent-violet);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modal-header h2 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+}
+
+.var-inputs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.preview-box-wrap {
+  background-color: var(--copy-box) !important;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.preview-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.formatted-output {
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.modal-actions .primary-btn {
+  margin-top: 0;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 10001;
+  background: var(--accent-teal);
+  color: #ffffff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 18px;
+  color: var(--muted);
+  background-color: var(--surface) !important;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* ডার্ক ও লাইট মোডে নিচের ৪৮টি + ৫টি প্রম্পট কার্ডের রঙ সমন্বয় */
+body.dark-mode #pdfPromptPagesSection > div,
+body.dark-mode #class11MentorPagesSection > div,
+body.dark-mode .pdf-prompt-page,
+body.dark-mode .mentor-prompt-page,
+body[data-theme="dark"] #pdfPromptPagesSection > div,
+body[data-theme="dark"] #class11MentorPagesSection > div,
+body[data-theme="dark"] .pdf-prompt-page,
+body[data-theme="dark"] .mentor-prompt-page {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+body.dark-mode .pdf-prompt-page h3,
+body.dark-mode .mentor-prompt-page h3,
+body.dark-mode #pdfPromptPagesSection div,
+body.dark-mode #class11MentorPagesSection div,
+body[data-theme="dark"] .pdf-prompt-page h3,
+body[data-theme="dark"] .mentor-prompt-page h3,
+body[data-theme="dark"] #pdfPromptPagesSection div,
+body[data-theme="dark"] #class11MentorPagesSection div {
+  color: var(--text) !important;
+}
+
+body.dark-mode .pdf-prompt-page div[style*="white-space:pre-line"],
+body.dark-mode .mentor-prompt-page div[style*="white-space:pre-line"],
+body[data-theme="dark"] .pdf-prompt-page div[style*="white-space:pre-line"],
+body[data-theme="dark"] .mentor-prompt-page div[style*="white-space:pre-line"] {
+  background-color: var(--copy-box) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+.hidden {
+  display: none !important;
+}
