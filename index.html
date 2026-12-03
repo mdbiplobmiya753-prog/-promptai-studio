@@ -6,6 +6,7 @@
   <title>PromptAI Studio</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -164,11 +165,7 @@
   <script src="prompts.js"></script>
   <script src="app.js"></script>
 
-  <!-- =========================================================
-       নিচের এডিট ব্লক: ভবিষ্যতে যেকোনো CSS/লোগো এডিট করলে
-       শুধু এই অংশের ভেতরে পেস্ট করলেই ওভাররাইড হয়ে কাজ করবে।
-       ========================================================= -->
-  id="live-edit-style">...</style>  <style id="live-edit-style">
+  <style id="live-edit-style">
     .brand-logo,
     .hero-logo-box {
       background: #faf6eb;
@@ -252,7 +249,9 @@
         }
       });
     })();
-  </script>  <script id="pdf-prompts-pages-script">
+  </script>
+
+  <script id="pdf-prompts-pages-script">
     (function () {
       const pdfPromptPages = [
         {
@@ -690,7 +689,9 @@
         renderPdfPromptPages();
       }
     })();
-  </script>  <script id="class11-mentors-pages-script">
+  </script>
+
+  <script id="class11-mentors-pages-script">
     (function () {
       const class11MentorPages = [
         {
@@ -877,7 +878,107 @@
         renderClass11MentorPages();
       }
     })();
-  </script><link rel="manifest" href="manifest.json">
+  </script>
 
+  <style id="final-layout-and-theme-fix">
+    .top-bar {
+      height: auto !important;
+      min-height: 82px !important;
+    }
 
+    .search-wrap {
+      position: fixed !important;
+      top: 92px !important;
+      left: 14px !important;
+      right: 14px !important;
+      max-width: 692px !important;
+      margin: 0 auto !important;
+      z-index: 1000 !important;
+      background-color: #f3f5fc !important;
+      padding: 8px 0 10px !important;
+    }
 
+    .main-scroll {
+      padding-top: 164px !important;
+    }
+
+    body.app-dark,
+    body.app-dark .app-shell,
+    body.app-dark .search-wrap {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+    }
+
+    body.app-dark .top-bar,
+    body.app-dark .hero-intro-card,
+    body.app-dark .chips-row,
+    body.app-dark .prompt-card,
+    body.app-dark .form-card,
+    body.app-dark .bottom-nav,
+    body.app-dark .modal-sheet,
+    body.app-dark .pdf-prompt-page,
+    body.app-dark .mentor-prompt-page,
+    body.app-dark #pdfPromptPagesSection > div,
+    body.app-dark #class11MentorPagesSection > div {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: rgba(248, 250, 252, 0.16) !important;
+    }
+
+    body.app-dark .search-input,
+    body.app-dark .field-input,
+    body.app-dark .field-textarea,
+    body.app-dark .prompt-preview,
+    body.app-dark .preview-box-wrap,
+    body.app-dark .chip:not(.active),
+    body.app-dark .pdf-prompt-page div[style*="white-space:pre-line"],
+    body.app-dark .mentor-prompt-page div[style*="white-space:pre-line"] {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: rgba(248, 250, 252, 0.16) !important;
+    }
+
+    body.app-dark .hero-intro-card h2,
+    body.app-dark .hero-desc,
+    body.app-dark .subtitle,
+    body.app-dark .pdf-prompt-page h3,
+    body.app-dark .mentor-prompt-page h3,
+    body.app-dark #pdfPromptPagesSection div,
+    body.app-dark #class11MentorPagesSection div {
+      color: #f8fafc !important;
+    }
+  </style>
+
+  <script id="final-theme-toggle-fix">
+    (function () {
+      function initThemeBtn() {
+        const btn = document.getElementById("themeToggleBtn");
+        if (!btn) return;
+
+        const saved = localStorage.getItem("promptai_theme_v2") || "light";
+        if (saved === "dark") {
+          document.body.classList.add("app-dark");
+          btn.textContent = "☀️";
+        } else {
+          document.body.classList.remove("app-dark");
+          btn.textContent = "🌙";
+        }
+
+        btn.onclick = function (e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const isDark = document.body.classList.toggle("app-dark");
+          btn.textContent = isDark ? "☀️" : "🌙";
+          localStorage.setItem("promptai_theme_v2", isDark ? "dark" : "light");
+        };
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initThemeBtn);
+      } else {
+        initThemeBtn();
+      }
+    })();
+  </script>
+</body>
+</html>
