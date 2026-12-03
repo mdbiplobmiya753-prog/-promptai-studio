@@ -30,7 +30,7 @@ function saveJson(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // ignore storage quota errors
+    // ignore storage errors
   }
 }
 
@@ -45,9 +45,43 @@ function showToast(message) {
   }, 1900);
 }
 
+// index.html-এর ইনলাইন স্ক্রিপ্ট থেকে তৈরি হওয়া বইয়ের ও একাদশ শ্রেণির পৃষ্ঠাগুলো সংগ্রহ
+function getEmbeddedPagePrompts() {
+  const extra = [];
+  const pageCards = document.querySelectorAll(".pdf-prompt-page, .mentor-prompt-page");
+  pageCards.forEach((card, index) => {
+    const titleEl = card.querySelector("h3");
+    const badges = card.querySelectorAll("span");
+    const divs = card.querySelectorAll("div");
+    const title = titleEl ? titleEl.textContent.trim() : `Prompt ${index + 1}`;
+    const category = badges[1] ? badges[1].textContent.trim() : "Master Guide";
+    const meta = badges[0] ? badges[0].textContent.trim() : "";
+    let promptText = "";
+
+    for (const d of divs) {
+      if (d.style && d.style.whiteSpace === "pre-line") {
+        promptText = d.textContent.trim();
+        break;
+      }
+    }
+
+    if (title && promptText) {
+      extra.push({
+        id: `embedded_page_${index}`,
+        title,
+        category,
+        tags: meta ? [meta] : [],
+        template: promptText
+      });
+    }
+  });
+  return extra;
+}
+
 function getAllPrompts() {
   const base = Array.isArray(window.PROMPTS_DATA) ? window.PROMPTS_DATA : [];
-  return [...state.customPrompts, ...base];
+  const embedded = getEmbeddedPagePrompts();
+  return [...state.customPrompts, ...base, ...embedded];
 }
 
 function extractVariables(templateText) {
@@ -114,7 +148,7 @@ function applyTheme(theme) {
   try {
     localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
   } catch {
-    // ignore storage errors
+    // ignore
   }
   const btn = document.getElementById("themeToggleBtn");
   if (btn) {
@@ -132,8 +166,7 @@ function switchTab(targetId) {
   });
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
-    const btnTarget = btn.dataset.target || btn.getAttribute("data-target");
-    btn.classList.toggle("active", btnTarget === nextTab);
+    btn.classList.toggle("active", btn.dataset.target === nextTab);
   });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -193,7 +226,6 @@ function filterPrompts() {
 
   if (!q) return list;
 
-  // সার্চ কুয়েরি মিললে যেগুলোতে কুয়েরি বেশি সামঞ্জস্যপূর্ণ সেগুলোকে ওপরে সাজানো
   return [...list].sort((a, b) => {
     const aTitle = String(a.title || "").toLowerCase().includes(q) ? 0 : 1;
     const bTitle = String(b.title || "").toLowerCase().includes(q) ? 0 : 1;
@@ -270,9 +302,29 @@ function createPromptCard(item, options = {}) {
 function renderPromptLibrary() {
   const list = document.getElementById("promptList");
   if (!list) return;
-  const items = filterPrompts();
-  list.innerHTML = "";
 
+  const q = state.searchQuery.trim();
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if (clearBtn) {
+    clearBtn.classList.toggle("hidden", q.length === 0);
+  }
+
+  // সার্চ চলার সময় নিচের অতিরিক্ত স্ট্যাটিক সেকশন লুকিয়ে রাখা যাতে ম্যাচ হওয়া প্রম্পট ওপরে থাকে
+  const pdfSection = document.getElementById("pdfPromptPagesSection");
+  const mentorSection = document.getElementById("class11MentorPagesSection");
+  const hideStaticSections = q.length > 0 || state.selectedCategory !== "All";
+  if (pdfSection) pdfSection.style.display = hideStaticSections ? "none" : "flex";
+  if (mentorSection) mentorSection.style.display = hideStaticSections ? "none" : "flex";
+
+  // শুধু সার্চ বা ক্যাটাগরি ফিল্টার চালু থাকলে #promptList-এ ম্যাচ হওয়া কার্ডগুলো দেখাবে
+  list.innerHTML = "";
+  if (!hideStaticSections) {
+    const baseOnly = [...state.customPrompts, ...(Array.isArray(window.PROMPTS_DATA) ? window.PROMPTS_DATA : [])];
+    baseOnly.forEach((item) => list.appendChild(createPromptCard(item)));
+    return;
+  }
+
+  const items = filterPrompts();
   if (!items.length) {
     list.innerHTML = `<div class="empty-state">কোনো প্রম্পট বা ক্যাপশন পাওয়া যায়নি।</div>`;
     return;
@@ -331,38 +383,48 @@ function renderCurrentView() {
   }
 }
 
+function updateModalOutput() {
+  if (!state.modalPrompt) return;
+  const outputEl = document.getElementById("formattedOutput");
+  const charLabel = document.getElementById("charCountLabel");
+  const finalText = formatTemplateText(state.modalPrompt.template || "", state.modalVars);
+  if (outputEl) outputEl.textContent = finalText;
+  if (charLabel) charLabel.textContent = `${finalText.length} chars`;
+}
+
 function openFormatterModal(promptItem) {
   state.modalPrompt = promptItem;
   state.modalVars = {};
 
   const modal = document.getElementById("formatterModal");
+  const catEl = document.getElementById("modalCategory");
   const titleEl = document.getElementById("modalTitle");
-  const fieldsEl = document.getElementById("modalFields");
-  const previewEl = document.getElementById("modalPreview");
+  const fieldsEl = document.getElementById("variableInputsContainer");
 
   if (!modal) {
     copyText(promptItem.template || "", "Prompt copied!");
     return;
   }
 
-  if (titleEl) titleEl.textContent = promptItem.title || "Format Prompt";
-  const vars = extractVariables(promptItem.template || "");
+  if (catEl) catEl.textContent = promptItem.category || "Template";
+  if (titleEl) titleEl.textContent = promptItem.title || "Use Template";
 
+  const vars = extractVariables(promptItem.template || "");
   if (fieldsEl) {
     fieldsEl.innerHTML = "";
     vars.forEach((v) => {
       const wrap = document.createElement("div");
       wrap.className = "modal-field";
       const label = document.createElement("label");
+      label.className = "field-label";
       label.textContent = v;
       const input = document.createElement("input");
+      input.className = "field-input";
       input.type = "text";
       input.placeholder = v;
       input.addEventListener("input", () => {
         state.modalVars[v] = input.value;
-        if (previewEl) {
-          previewEl.textContent = formatTemplateText(promptItem.template || "", state.modalVars);
-        }
+        updateModalOutput();
       });
       wrap.appendChild(label);
       wrap.appendChild(input);
@@ -370,10 +432,7 @@ function openFormatterModal(promptItem) {
     });
   }
 
-  if (previewEl) {
-    previewEl.textContent = formatTemplateText(promptItem.template || "", state.modalVars);
-  }
-
+  updateModalOutput();
   modal.classList.remove("hidden");
 }
 
@@ -385,12 +444,8 @@ function closeFormatterModal() {
 }
 
 function bindEvents() {
-  // সার্চ ইনপুট (সাধারণ ID ও fallback সাপোর্টসহ)
-  const searchInput =
-    document.getElementById("searchInput") ||
-    document.querySelector('input[type="search"]') ||
-    document.querySelector('input[placeholder*="খুঁজুন"]') ||
-    document.querySelector('input[placeholder*="Search"]');
+  const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
 
   if (searchInput) {
     const handleSearch = () => {
@@ -406,31 +461,22 @@ function bindEvents() {
     searchInput.addEventListener("search", handleSearch);
   }
 
-  // বটম নেভিগেশন বাটনসমূহ (Library, Create, Favorites)
+  if (clearSearchBtn && searchInput) {
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.searchQuery = "";
+      renderPromptLibrary();
+      searchInput.focus();
+    });
+  }
+
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
-      let target = btn.dataset.target || btn.getAttribute("data-target");
-      if (!target) {
-        const txt = (btn.textContent || "").toLowerCase();
-        if (txt.includes("create")) target = "view-create";
-        else if (txt.includes("favorite") || txt.includes("ফেভারিট")) target = "view-favorites";
-        else target = "view-library";
-      }
-      switchTab(target);
+      switchTab(btn.dataset.target || "view-library");
     });
   });
 
-  // কার্ড বা হিরো সেকশনের ভেতরে Library / Create / Favorites শর্টকাট বাটন থাকলে
-  document.querySelectorAll("[data-go-tab]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      const target = el.getAttribute("data-go-tab");
-      if (target) switchTab(target);
-    });
-  });
-
-  // থিম টগল বাটন
   const themeBtn = document.getElementById("themeToggleBtn");
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
@@ -438,25 +484,16 @@ function bindEvents() {
     });
   }
 
-  // কাস্টম প্রম্পট তৈরির ফর্ম
-  const createForm = document.getElementById("createPromptForm");
-  if (createForm) {
-    createForm.addEventListener("submit", (e) => {
-      e.preventDefault();
+  const saveCustomBtn = document.getElementById("saveCustomBtn");
+  if (saveCustomBtn) {
+    saveCustomBtn.addEventListener("click", () => {
       const titleInput = document.getElementById("customTitle");
       const catInput = document.getElementById("customCategory");
-      const tagsInput = document.getElementById("customTags");
       const tplInput = document.getElementById("customTemplate");
 
       const title = titleInput ? titleInput.value.trim() : "";
       const category = catInput && catInput.value.trim() ? catInput.value.trim() : "Custom";
       const template = tplInput ? tplInput.value.trim() : "";
-      const tags = tagsInput
-        ? tagsInput.value
-            .split(",")
-            .map((t) => t.replace(/^#/, "").trim())
-            .filter(Boolean)
-        : [];
 
       if (!title || !template) {
         showToast("শিরোনাম ও প্রম্পট লিখুন");
@@ -467,19 +504,19 @@ function bindEvents() {
         id: `custom_${Date.now()}`,
         title,
         category,
-        tags,
+        tags: [],
         template
       };
 
       state.customPrompts.unshift(newPrompt);
       saveJson(STORAGE_KEYS.CUSTOM_PROMPTS, state.customPrompts);
-      createForm.reset();
+      if (titleInput) titleInput.value = "";
+      if (tplInput) tplInput.value = "";
       showToast("টেমপ্লেট সেভ হয়েছে!");
       renderCreateView();
     });
   }
 
-  // ফরম্যাটার মোডাল বাটনসমূহ
   const closeModalBtn = document.getElementById("closeModalBtn");
   if (closeModalBtn) {
     closeModalBtn.addEventListener("click", closeFormatterModal);
@@ -493,10 +530,30 @@ function bindEvents() {
       copyText(finalText, "Formatted prompt copied!");
     });
   }
+
+  const shareFormattedBtn = document.getElementById("shareFormattedBtn");
+  if (shareFormattedBtn) {
+    shareFormattedBtn.addEventListener("click", async () => {
+      if (!state.modalPrompt) return;
+      const finalText = formatTemplateText(state.modalPrompt.template || "", state.modalVars);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: state.modalPrompt.title || "PromptAI", text: finalText });
+          return;
+        } catch {
+          // fallback to copy
+        }
+      }
+      copyText(finalText, "Copied to share!");
+    });
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   applyTheme(state.theme);
   bindEvents();
-  switchTab(state.activeTab);
+  // ইনলাইন স্ক্রিপ্টগুলো DOM-এ কার্ড বসানোর পর প্রাথমিক ভিউ রেন্ডার
+  setTimeout(() => {
+    switchTab(state.activeTab);
+  }, 0);
 });
